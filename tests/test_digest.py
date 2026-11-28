@@ -45,6 +45,30 @@ def test_methods_file_is_current():
     assert (ROOT / "methods" / "cba.md").read_text() == methods.text()
 
 
+def test_methods_page_hard_codes_nothing_that_drifts():
+    """No model id, dollar amount, number, or string or regex alternative from the digest's code on the page;
+    one sentence, then one linked bullet per step, each link to a file that exists."""
+    import re
+    lit = set()
+    for f in ["changes.py", "render.py", "run.py"]:
+        for m in re.findall(r'r?"([^"\n]{8,})"', (ROOT / "cba_digest" / f).read_text(encoding="utf-8")):
+            lit |= {m} | {part.strip("^$()?: ") for part in m.split("|")}
+    lit = {x for x in lit if len(x) >= 10 and re.search(r"[\s\\(\[|?*+]", x)}
+    md = methods.text()
+    prose = re.sub(r"\]\([^)]*\)", "]", md)
+    assert "claude-" not in md.lower()
+    assert not re.search(r"\$\s?\d", prose)
+    assert not re.search(r"\d", prose), "a number belongs in the linked file, not the page"
+    hits = [x for x in lit if x.lower() in prose.lower()]
+    assert not hits, hits
+    first, rest = md.split("\n\n", 1)
+    assert "\n" not in first
+    for b in rest.strip().splitlines():
+        assert b.startswith("- ") and "](https://" in b, b
+    for f in re.findall(r"/(?:blob|tree)/main/(\S+?)\)", md):
+        assert (ROOT / f).exists(), f
+
+
 def test_compare_finds_each_kind():
     old = {"a": row("a"), "b": row("b"), "c": row("c"), "d": row("d"), "e": row("e"), "f": row("f"),
            "g": row("g", in_current_listing="False"), "h": row("h")}
