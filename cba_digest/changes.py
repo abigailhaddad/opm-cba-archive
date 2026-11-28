@@ -9,35 +9,24 @@ from __future__ import annotations
 import csv
 import io
 import subprocess
+from pathlib import Path
+
+import yaml
+
+TEXT = yaml.safe_load((Path(__file__).resolve().parents[1] / "config" / "cba.yaml").read_text(encoding="utf-8"))["text"]
 
 TABLE = "data/cba_agreements.csv"
 SOURCES = "data/terminations/sources.csv"
 
-# The flags and their meanings, worded as in scripts/summary.py (tests check they match).
-FLAG_LABELS = {
-    "confirmed": "Confirmed by an agency document or court record naming the agency and union",
-    "confirmed_secondary": "Confirmed by press reports only",
-    "confirmed_then_reinstated": "Terminated, then reinstated by a court",
-    "inferred": 'Inferred: covered by an order ending "all" of an agency\'s agreements',
-    "uncertain_injunction": "Possibly protected by a court injunction",
-    "uncertain_certification": "Possibly in a DoD subdivision certified as exempt",
-    "not_flagged_exempt_psf": "DoD police, firefighter or guard unit (carved out)",
-    "not_flagged_no_source_found": "Covered by the orders, but no termination source found",
-    "not_flagged_agency_not_named": "At agencies the orders don't cover",
-}
+# The flags and their meanings: config/cba.yaml (worded as in scripts/summary.py; tests check they match).
+FLAG_LABELS = TEXT["flag_labels"]
 # Flags that say a termination source names this agreement's agency and union.
 NAMED_FLAGS = {"confirmed", "confirmed_secondary", "confirmed_then_reinstated"}
 
-# OPM listing fields compared, in the order shown, with the words the email uses.
-OPM_FIELDS = {
-    "expirationDate": "expiration date",
-    "agencyName": "agency",
-    "subAgencyOrComponent": "component",
-    "activityOfficeRegion": "activity/office/region",
-    "laborUnionName": "union",
-    "local": "local",
-    "busCodes": "bargaining unit (BUS) codes",
-}
+# OPM listing fields compared, in the order shown; the words the email uses for each are in config/cba.yaml.
+COMPARED = ("expirationDate", "agencyName", "subAgencyOrComponent", "activityOfficeRegion", "laborUnionName", "local",
+            "busCodes")
+OPM_FIELDS = {f: TEXT["opm_fields"][f] for f in COMPARED}
 
 RANK = {
     "removed": 1,            # no longer in OPM's listing

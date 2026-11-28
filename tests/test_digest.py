@@ -1,4 +1,4 @@
-"""Tests for cba_digest (the Federal union contracts email). Standard library and pytest only; no network."""
+"""Tests for cba_digest (the CBA email). Standard library, PyYAML and pytest only; no network."""
 import ast
 import csv
 import datetime as dt

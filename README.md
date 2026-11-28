@@ -14,7 +14,7 @@ The flags are this archive's, not OPM's, and are leads to check, not findings. A
 
 - [`.github/workflows/weekly.yml`](.github/workflows/weekly.yml) runs [`scripts/refresh.py`](scripts/refresh.py): fetches OPM's listing, downloads new or changed files, extracts text, rebuilds the table and publishes to Hugging Face
 - [`data/terminations/`](data/terminations/): the sources behind each flag, curated by hand; the refresh never edits it
-- [`.github/workflows/cba_digest.yml`](.github/workflows/cba_digest.yml) runs [`cba_digest/`](cba_digest/): the weekly email of what changed
+- [`.github/workflows/cba_digest.yml`](.github/workflows/cba_digest.yml) runs [`cba_digest/`](cba_digest/): the weekly email of what changed, every word of it in [`config/cba.yaml`](config/cba.yaml)
 - [`METHODS.md`](METHODS.md): how the archive was built, the flag definitions and how current court status is
 - [`HANDOFF.md`](HANDOFF.md): what runs automatically and what a new owner has to change
 

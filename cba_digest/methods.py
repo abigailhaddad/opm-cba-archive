@@ -1,4 +1,4 @@
-"""How the Federal union contracts email is made. Shown on data-stories.abigailhaddad.com/cba/#how (from
+"""How the CBA email is made. Shown on data-stories.abigailhaddad.com/cba/#how (from
 methods/cba.md, which `python -m cba_digest.methods` writes); each email ends with one line linking there. tests/test_digest.py
 checks the committed file matches this module and states nothing that lives in code.
 """
@@ -32,7 +32,8 @@ before the flag catches up.
 
 
 def footer() -> str:
-    return f"[How this is made]({SITE}/{SLUG}/#how) · [Code]({REPO})"
+    from .changes import TEXT
+    return TEXT["footer"].format(site=SITE, slug=SLUG, repo=REPO)
 
 
 def text() -> str:

@@ -1,4 +1,5 @@
 # The Federal union contracts email (cba_digest/, .github/workflows/cba_digest.yml). Separate from requirements.txt,
-# which is the refresh pipeline's. cba_digest itself uses only the standard library.
+# which is the refresh pipeline's. cba_digest itself uses the standard library plus PyYAML (config/cba.yaml).
 pytest>=8
+pyyaml>=6
 topic-mail @ git+https://github.com/abigailhaddad/topic-mail@dcd7fd5

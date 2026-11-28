@@ -4,3 +4,4 @@
 # which are system tools, not pip packages.
 pytest
 huggingface_hub
+pyyaml   # tests/ import cba_digest, which reads config/cba.yaml

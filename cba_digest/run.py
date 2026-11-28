@@ -1,4 +1,4 @@
-"""Build (and optionally send) the Federal union contracts email for one week.
+"""Build (and optionally send) the CBA email for one week.
 
     python -m cba_digest.run --mode dry-run --out out/          # this week, files only
     python -m cba_digest.run --mode draft --example --simulate --preview-to you@example.org

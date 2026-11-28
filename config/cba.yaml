@@ -1,0 +1,104 @@
+# Every word of the Federal Data Stories email built by cba_digest/ (written by code, no AI). {placeholders} are
+# filled by cba_digest/render.py; which changes are shown, and in what order, is decided in cba_digest/changes.py.
+#   tag          the Buttondown tag, exactly (topic-mail sends to it; posts/cba/*.md front matter carries it)
+#   *_phrases, leads   per kind of change: [one change, several changes]; subjects carry no counts
+#   flag_labels  this archive's termination flags and their meanings, worded as in scripts/summary.py (a test
+#                checks they match)
+#   opm_fields   the words for each OPM listing field compared (which fields, and their order: changes.py)
+text:
+  tag: Federal union contracts
+  subject: "{tag}: {phrase} (week of {week})"
+  subject_phrases:
+    removed: [an agreement left OPM's database, agreements left OPM's database]
+    flag_named: [a new termination flag, new termination flags]
+    added: [a new agreement in OPM's database, new agreements in OPM's database]
+    returned: [an agreement back in OPM's database, agreements back in OPM's database]
+    flag_other: [a termination flag changed, termination flags changed]
+    file_replaced: [a replaced agreement file, replaced agreement files]
+    expiration: [an expiration date changed, expiration dates changed]
+    field: [a changed OPM record, changed OPM records]
+  leads:
+    removed:
+      - "OPM's collective bargaining agreement database no longer lists {who}."
+      - "OPM's collective bargaining agreement database no longer lists {k} agreements, among them {who}."
+    flag_named:
+      - "This archive's termination flag for {who} is now {to}."
+      - "This archive's termination flags for {k} agreements now name their agency and union, among them {who}, now {to}."
+    added:
+      - "OPM added {who} to its database."
+      - "OPM added {k} agreements to its database, among them {who}."
+    returned:
+      - "{Who} is back in OPM's database."
+      - "{k} agreements are back in OPM's database, among them {who}."
+    flag_other:
+      - "This archive's termination flag for {who} changed from `{from_flag}` to `{to_flag}`."
+      - "This archive's termination flags changed for {k} agreements, among them {who}."
+    file_replaced:
+      - "OPM now serves a different file for {who}."
+      - "OPM now serves different files for {k} agreements, among them {who}."
+    expiration:
+      - "OPM's database changed the expiration date of {who} to {date}."
+      - "OPM's database changed the expiration dates of {k} agreements, among them {who}."
+    field:
+      - "OPM changed its record for {who}."
+      - "OPM changed its records for {k} agreements, among them {who}."
+  who: "the {agency} agreement with {union}"
+  who_local: " local {local}"
+  who_no_agency: unnamed agency
+  who_no_union: an unnamed union
+  no_agency: Unnamed agency
+  no_union: union not named
+  local: ", local {local}"
+  bus_code: "bargaining unit (BUS) code {codes}"
+  bus_codes: "bargaining unit (BUS) codes {codes}"
+  expiration: "expiration date {date}"
+  no_expiration: no expiration date listed
+  opm_file: "[OPM's file]({url})"
+  archived_copy: "[archived copy]({url})"
+  none: none
+  no_label: no label
+  returned_note: " Back after being off OPM's listing."
+  flag_changed: " Flag changed from {from_flag} to {to_flag}."
+  basis: " Basis: {basis}."
+  sources: " Sources: {sources}."
+  file_name_changed: "file name {old} → {new}"
+  file_address_changed: file address changed
+  file_contents_differ: "the file's contents differ (SHA-256)"
+  file_replaced: " OPM now serves a different file: {what}."
+  expiration_changed: " Expiration date changed from {from_date} to {to_date}."
+  fields_changed: " Changed: {what}."
+  blank: (blank)
+  sections:
+    removed: Removed from OPM's database
+    added: New in OPM's database
+    flags: Termination flags changed
+    changed: Changed in OPM's records
+  flag_note: >-
+    OPM's database has no termination field. These flags are this archive's, each from the sources linked; they are
+    leads to check, not findings.
+  simulated_note: >-
+    **Example built from a simulated week.** OPM's database has not changed since this archive began on Nov 1, 2026,
+    so the changes below were made up from real records to show the format. The agreements, links and sources are
+    real; the changes are not.
+  more: "- And {n} more: [the full comparison]({url})."
+  simulated_from: "Simulated from this archive's table as of {date}."
+  compared: "Compared: this archive's table as of {base} and as of {head} ([the changes on GitHub]({url}))."
+  footer: "[How this is made]({site}/{slug}/#how) · [Code]({repo})"
+  flag_labels:
+    confirmed: Confirmed by an agency document or court record naming the agency and union
+    confirmed_secondary: Confirmed by press reports only
+    confirmed_then_reinstated: Terminated, then reinstated by a court
+    inferred: "Inferred: covered by an order ending \"all\" of an agency's agreements"
+    uncertain_injunction: Possibly protected by a court injunction
+    uncertain_certification: Possibly in a DoD subdivision certified as exempt
+    not_flagged_exempt_psf: DoD police, firefighter or guard unit (carved out)
+    not_flagged_no_source_found: Covered by the orders, but no termination source found
+    not_flagged_agency_not_named: At agencies the orders don't cover
+  opm_fields:
+    expirationDate: expiration date
+    agencyName: agency
+    subAgencyOrComponent: component
+    activityOfficeRegion: activity/office/region
+    laborUnionName: union
+    local: local
+    busCodes: bargaining unit (BUS) codes
