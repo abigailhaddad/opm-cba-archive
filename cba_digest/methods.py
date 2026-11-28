@@ -24,11 +24,15 @@ something changed; written entirely by code.
 - Comparison: what counts as a change, and which of OPM's fields are compared ([changes.py]({CODE}cba_digest/changes.py))
 - Termination flags: this archive's, not OPM's, each from recorded sources ([data/terminations]({REPO}/tree/main/data/terminations))
 - Order: which kind of change leads the email ([changes.py]({CODE}cba_digest/changes.py), [render.py]({CODE}cba_digest/render.py))
+- Caveat: a removal from OPM's listing is not evidence an agreement ended; OPM doesn't say why, and its database \
+holds what agencies submit.
+- Caveat: a termination flag is a lead to check, not a finding; court rulings can change an agreement's status \
+before the flag catches up.
 """
 
 
 def footer() -> str:
-    return f"How this is made, and past editions: {SITE}/{SLUG}/#how"
+    return f"[How this is made]({SITE}/{SLUG}/#how)"
 
 
 def text() -> str:
