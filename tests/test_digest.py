@@ -123,6 +123,8 @@ def test_flag_section_says_flags_are_not_opms():
     assert "`confirmed` (Confirmed by an agency document or court record naming the agency and union)" in b
     assert not b.startswith("---")
     assert b.rstrip().endswith(methods.footer())
+    assert b.rstrip().endswith("[How this is made](https://data-stories.abigailhaddad.com/cba/#how)"
+                               " · [Code](https://github.com/abigailhaddad/opm-cba-archive)")
 
 
 def test_overflow_is_counted_and_linked():

@@ -32,7 +32,7 @@ before the flag catches up.
 
 
 def footer() -> str:
-    return f"[How this is made]({SITE}/{SLUG}/#how)"
+    return f"[How this is made]({SITE}/{SLUG}/#how) · [Code]({REPO})"
 
 
 def text() -> str:

@@ -6,9 +6,10 @@ import re
 from urllib.parse import quote
 
 from .changes import FLAG_LABELS, OPM_FIELDS
+from . import methods
 from .methods import footer
 
-REPO = "https://github.com/abigailhaddad/opm-cba-archive"
+REPO = methods.REPO   # written once, in methods.py
 HF = "https://huggingface.co/datasets/abigailhaddad/opm-cba-agreements/blob/main/pdfs"
 MAX_BULLETS = 25   # per section; the rest are counted and linked to the full comparison
 FLAG_NOTE = ("OPM's database has no termination field. These flags are this archive's, each from the sources "
