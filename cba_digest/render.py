@@ -199,8 +199,9 @@ def body(changes: list[dict], sources: dict, base: dict, head: dict, today: dt.d
             out.append(f"- And {len(cs) - MAX_BULLETS} more: [the full comparison]({compare_url}).")
         out.append("")
     if simulated:
-        out.append(f"Simulated from this archive's table as of {date_label(head['time'])}. {footer()}")
+        out += [f"Simulated from this archive's table as of {date_label(head['time'])}.", ""]
     else:
-        out.append(f"Compared: this archive's table as of {date_label(base['time'])} and as of "
-                   f"{date_label(head['time'])} ([the changes on GitHub]({compare_url})). {footer()}")
+        out += [f"Compared: this archive's table as of {date_label(base['time'])} and as of "
+                f"{date_label(head['time'])} ([the changes on GitHub]({compare_url})).", ""]
+    out.append(footer())   # the last line, alone
     return "\n".join(out) + "\n"
