@@ -1,52 +1,32 @@
 # OPM collective bargaining agreements
 
-A copy of every federal union contract in OPM's public database, with a first pass at which ones have been terminated under the executive orders that removed agencies from collective bargaining.
+An unofficial copy of every federal union contract in OPM's public database, with this archive's flags for which ones were terminated under the executive orders that removed agencies from collective bargaining, and the "Federal union contracts" email of the Federal Data Stories newsletter.
 
-The PDFs and extracted text are on Hugging Face: [abigailhaddad/opm-cba-agreements](https://huggingface.co/datasets/abigailhaddad/opm-cba-agreements). This repo has the metadata, the termination flags, the sources behind them, and the scripts. Current counts are in [`data/SUMMARY.md`](data/SUMMARY.md), which is generated from the data.
+The flags are this archive's, not OPM's, and are leads to check, not findings. A removal from OPM's listing is not evidence an agreement ended.
 
-## What runs automatically
+## Links
 
-A weekly GitHub Action (Mondays) refreshes the whole dataset. It fetches OPM's listing and diffs it against the last one, downloads only the files that are new, changed, or missing from Hugging Face, extracts their text with `pdftotext`, rebuilds `data/cba_agreements.csv`, checks the result, and publishes it to Hugging Face as one commit that only adds or overwrites files. A week with nothing new commits nothing and ends green. It opens an issue when records are added or removed, another listing new agreements in the agencies the orders name, and one when anything fails.
+- Data: [the agreements and their text on Hugging Face](https://huggingface.co/datasets/abigailhaddad/opm-cba-agreements); the table is [`data/cba_agreements.csv`](data/cba_agreements.csv), with counts in [`data/SUMMARY.md`](data/SUMMARY.md)
+- Website, archive and sign-up: [Federal union contracts on Federal Data Stories](https://data-stories.abigailhaddad.com/cba/), with "How this is made" on the same page (written from [`methods/cba.md`](methods/cba.md))
+- Source: [OPM's collective bargaining agreement database](https://www.opm.gov/cba/)
 
-The dataset refreshes without anyone doing anything. The one manual job is the flag review: flags are leads, curated by hand from the sources in `data/terminations/`, and a new agreement carries a default flag (`not_flagged_no_source_found` or `not_flagged_agency_not_named`, or the DoD rules) until a person adds a source. The weekly review issue says which ones to look at. The refresh never edits `data/terminations/`.
+## How it works
 
-A record OPM removes from its listing stays in the table with `in_current_listing` set to `False`; its row and files are kept.
+- [`.github/workflows/weekly.yml`](.github/workflows/weekly.yml) runs [`scripts/refresh.py`](scripts/refresh.py): fetches OPM's listing, downloads new or changed files, extracts text, rebuilds the table and publishes to Hugging Face
+- [`data/terminations/`](data/terminations/): the sources behind each flag, curated by hand; the refresh never edits it
+- [`.github/workflows/cba_digest.yml`](.github/workflows/cba_digest.yml) runs [`cba_digest/`](cba_digest/): the weekly email of what changed
+- [`METHODS.md`](METHODS.md): how the archive was built, the flag definitions and how current court status is
+- [`HANDOFF.md`](HANDOFF.md): what runs automatically and what a new owner has to change
 
-## Termination flags
+## Running locally
 
-Each agreement gets one flag in `data/cba_agreements.csv`:
-
-- `confirmed`: an agency document or court record names the agency and the union
-- `confirmed_secondary`: only press reports name them
-- `confirmed_then_reinstated`: terminated, then restored by a court
-- `inferred`: the agency ended "all" its agreements in some category and this one falls in it (mostly DoD). This isn't a finding; DoD's order itself couldn't be downloaded, so what it says comes from news coverage and a DFAS memo that cites it.
-- `uncertain_injunction`: the union was protected by a court injunction whose current status isn't checked
-- `uncertain_certification`, `not_flagged_exempt_psf`: DoD units that may be carved out (certified subdivisions; police and firefighters)
-- `not_flagged_no_source_found`: covered by the orders, but no termination source found
-- `not_flagged_agency_not_named`: at an agency the orders don't cover
-
-OPM requires covered agencies to report the status of every agreement to OPM monthly. That spreadsheet would be the real list. It isn't public.
-
-Court and injunction status goes stale fast; `METHODS.md` says how current it is. Check before relying on any single flag.
-
-## Testing it by hand
-
-Actions > "weekly refresh" > Run workflow. The defaults are a dry run: it does everything except commit to Hugging Face or this repo, and prints what it would publish. `limit` caps the files downloaded (0 downloads none), `dry_run` is ticked until you want a real publish, and `force_ids` takes comma-separated record ids to download again. A good first test is `limit` 3 with three ids from `data/cba_agreements.csv`.
-
-On your own machine: `pip install -r requirements.txt`, install poppler, then `python3 scripts/fetch_listing.py` and `python3 scripts/refresh.py --dry-run --limit 3`. Tests: `python -m pytest -q tests` (they use fakes for OPM and Hugging Face, so they need no network).
-
-## Files
-
-- `data/cba_agreements.csv`: one row per agreement, with OPM's fields, file hash, text status and termination flag
-- `data/terminations/sources.csv`: every source behind a flag, with links
-- `data/SUMMARY.md`: counts, generated by `scripts/summary.py`
-- `METHODS.md`: how it was built, with the full counts and caveats for each pull
-- `scripts/`: `fetch_listing.py`, `diff_listing.py` and `refresh.py` (run weekly by GitHub Actions; `refresh.py` uses `cba_pipeline.py` and `hf_client.py`), and `download.py`, `extract.py`, `build_table.py`, `summary.py` (the original step-by-step scripts; `build_table.py` and `summary.py` are also run by the refresh)
-- `data/download_log.jsonl`, `data/extract_log.jsonl`, `data/hf_card.sha256`: the refresh's state, committed by the workflow
-- `HANDOFF.md`: what runs automatically, what doesn't, and what a new owner has to change
-
-Tests: `pip install -r requirements.txt && python -m pytest -q tests`.
+```
+pip install -r requirements.txt        # and poppler, for pdftotext
+python3 scripts/fetch_listing.py
+python3 scripts/refresh.py --dry-run --limit 3
+python -m pytest -q tests
+```
 
 ## License
 
-The code is MIT (`LICENSE`). The agreements are documents published by OPM; this is an unofficial copy.
+The code is MIT (see [`LICENSE`](LICENSE)). The agreements are documents published by OPM; this is an unofficial copy.
