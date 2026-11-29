@@ -63,7 +63,7 @@ jobs:
       # saves a draft; an example dispatch is a labelled draft plus a test copy to PREVIEW_TO (plus --simulate when
       # asked, added here); any other dispatch uses its mode.
       - name: Build the email
-        uses: abigailhaddad/topic-mail/.github/actions/send-mode@3d09370
+        uses: abigailhaddad/topic-mail/.github/actions/send-mode@3d09370028740339283578e4c96206193b0f730a
         env:
           WEEK: ${{ inputs.week }}
           SIMULATE: ${{ inputs.example == true && inputs.simulate == true }}
@@ -107,7 +107,7 @@ jobs:
   notify:
     needs: digest
     if: always()
-    uses: abigailhaddad/topic-mail/.github/workflows/notify.yml@3d09370
+    uses: abigailhaddad/topic-mail/.github/workflows/notify.yml@3d09370028740339283578e4c96206193b0f730a
     permissions:
       issues: write
     with:
