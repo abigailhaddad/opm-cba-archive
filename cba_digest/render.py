@@ -81,7 +81,11 @@ def source_links(ids: str, sources: dict) -> str:
 
 
 def flag_text(flag: str) -> str:
-    return f"`{flag or T['none']}` ({FLAG_LABELS.get(flag, T['no_label'])})"
+    """A flag in plain words (config/cba.yaml flag_labels), never its code. A code with no label (a test checks
+    the table has none) shows as no_label."""
+    if not flag:
+        return T["none"]
+    return FLAG_LABELS.get(flag, T["no_label"])
 
 
 def bullet(c: dict, sources: dict) -> str:
@@ -135,7 +139,7 @@ def lead(changes: list[dict], today: dt.date) -> str:
     if top == "flag_named":
         words["to"] = flag_text(c["to"])
     if top == "flag_other":
-        words.update(from_flag=c["from"], to_flag=c["to"])
+        words.update(from_flag=flag_text(c["from"]), to_flag=flag_text(c["to"]))
     if top == "expiration":
         words["date"] = date_label(c["to"])
     one, several = T["leads"][top] if top in T["leads"] else T["leads"]["field"]

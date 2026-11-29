@@ -120,7 +120,8 @@ def test_flag_section_says_flags_are_not_opms():
     assert render.FLAG_NOTE in b
     assert "OPM's database marks" not in b
     assert "(https://example.gov/a%20b%281%29.pdf)" in b
-    assert "`confirmed` (Confirmed by an agency document or court record naming the agency and union)" in b
+    assert ("Flag was: Covered by the orders, but no termination source found. "
+            "Now: Confirmed by an agency document or court record naming the agency and union.") in b
     assert not b.startswith("---")
     assert not checks.footer_problems(b, f"https://data-stories.abigailhaddad.com/{methods.SLUG}/#how", methods.REPO,
                                       claude=False)   # the footer, alone, last
@@ -194,3 +195,22 @@ def test_send_refused_for_example_and_old_week():
         run.main(["--mode", "send", "--example"])
     with pytest.raises(SystemExit):
         run.main(["--mode", "send", "--week", "2020-01-06"])
+
+
+def test_flags_are_shown_by_their_words_never_their_codes():
+    """2026-11-29: the email said 'Flag changed from not_flagged_no_source_found to confirmed'."""
+    old = {"c": row("c"), "h": row("h")}
+    new = {"c": row("c", termination_flag="confirmed", termination_sources="S01"),
+           "h": row("h", termination_flag="inferred")}
+    found = changes.compare(old, new)
+    b = render.body(found, {}, {"rev": "1" * 40, "time": "2026-11-16T00:00:00Z"},
+                    {"rev": "2" * 40, "time": "2026-11-23T00:00:00Z"}, dt.date(2026, 11, 25))
+    for code in changes.FLAG_LABELS:
+        assert code not in b, code
+    assert "`" not in b
+    # flag_other leads with its words too
+    lead = render.lead(changes.compare({"h": row("h")}, {"h": row("h", termination_flag="inferred")}),
+                       dt.date(2026, 11, 25))
+    assert "not_flagged" not in lead and "inferred" not in lead.split("Now:")[0]
+    assert lead.endswith("Was: Covered by the orders, but no termination source found. Now: "
+                         + changes.FLAG_LABELS["inferred"] + ".")

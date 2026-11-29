@@ -4,7 +4,7 @@
 #   tag          the Buttondown tag, exactly (topic-mail sends to it; posts/cba/*.md front matter carries it)
 #   *_phrases, leads   per kind of change: [one change, several changes]; subjects carry no counts
 #   flag_labels  this archive's termination flags and their meanings, worded as in scripts/summary.py (a test
-#                checks they match)
+#                checks they match). The email shows a flag by these words only, never by its code.
 #   opm_fields   the words for each OPM listing field compared (which fields, and their order: changes.py)
 text:
   example_prefix: "[Example] "            # example drafts and test copies
@@ -24,8 +24,8 @@ text:
       - "OPM's collective bargaining agreement database no longer lists {who}."
       - "OPM's collective bargaining agreement database no longer lists {k} agreements, among them {who}."
     flag_named:
-      - "This archive's termination flag for {who} is now {to}."
-      - "This archive's termination flags for {k} agreements now name their agency and union, among them {who}, now {to}."
+      - "This archive's termination flag for {who} now reads: {to}."
+      - "This archive's termination flags for {k} agreements now name their agency and union, among them {who}. Flag now: {to}."
     added:
       - "OPM added {who} to its database."
       - "OPM added {k} agreements to its database, among them {who}."
@@ -33,7 +33,7 @@ text:
       - "{Who} is back in OPM's database."
       - "{k} agreements are back in OPM's database, among them {who}."
     flag_other:
-      - "This archive's termination flag for {who} changed from `{from_flag}` to `{to_flag}`."
+      - "This archive's termination flag for {who} changed. Was: {from_flag}. Now: {to_flag}."
       - "This archive's termination flags changed for {k} agreements, among them {who}."
     file_replaced:
       - "OPM now serves a different file for {who}."
@@ -60,7 +60,7 @@ text:
   none: none
   no_label: no label
   returned_note: " Back after being off OPM's listing."
-  flag_changed: " Flag changed from {from_flag} to {to_flag}."
+  flag_changed: " Flag was: {from_flag}. Now: {to_flag}."   # each flag shown by its words in flag_labels, never its code
   basis: " Basis: {basis}."
   sources: " Sources: {sources}."
   file_name_changed: "file name {old} → {new}"
