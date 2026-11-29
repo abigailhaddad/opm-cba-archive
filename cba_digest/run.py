@@ -122,7 +122,7 @@ def main(argv=None) -> int:
     if a.mode == "dry-run":
         return 0
     from topic_mail import send
-    subject = ("[Example] " if a.example else "") + subj
+    subject = (changes.TEXT["example_prefix"] if a.example else "") + subj
     edition = week.isoformat() + ("-example" if a.example else "")
     r = send(TOPIC, subject[:250], text, edition=edition, mode=a.mode, preview_to=a.preview_to or None)
     log({"topic": TOPIC, "edition": edition, **{x: r.get(x) for x in ("action", "id", "status")}})

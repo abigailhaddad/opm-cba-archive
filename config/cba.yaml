@@ -7,6 +7,7 @@
 #                checks they match)
 #   opm_fields   the words for each OPM listing field compared (which fields, and their order: changes.py)
 text:
+  example_prefix: "[Example] "            # example drafts and test copies
   tag: Federal union contracts
   subject: "{tag}: {phrase} (week of {week})"
   subject_phrases:
