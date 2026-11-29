@@ -63,6 +63,9 @@ text:
   flag_changed: " Flag was: {from_flag}. Now: {to_flag}."   # each flag shown by its words in flag_labels, never its code
   basis: " Basis: {basis}."
   sources: " Sources: {sources}."
+  source_dated: "{issuer}, {date}"
+  source_link: " ([source]({url}))"            # short link text; the document's title is never the link
+  top_item: "## Top item"
   file_name_changed: "file name {old} → {new}"
   file_address_changed: file address changed
   file_contents_differ: "the file's contents differ (SHA-256)"

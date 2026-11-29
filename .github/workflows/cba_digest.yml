@@ -1,7 +1,7 @@
 # The "Federal union contracts" topic of the Federal Data Stories newsletter (cba_digest/).
 #
 # Scheduled Wednesdays 16:00 UTC, after the Monday refresh (weekly.yml, which GitHub often starts hours late). It
-# compares data/cba_agreements.csv now with the table when the previous email went out (or a week ago) and emails
+# compares data/cba_agreements.csv now with the table the previous email compared (or a week ago) and emails
 # only if something changed. A scheduled run SENDS only when the repository variable SEND_ENABLED is "true";
 # otherwise it saves a Buttondown draft.
 #

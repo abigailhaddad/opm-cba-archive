@@ -75,9 +75,20 @@ def source_links(ids: str, sources: dict) -> str:
         if not s:
             out.append(sid)
             continue
-        label = f"{sid}: {s.get('issuer', '').strip()}, {s.get('title_or_description', '').strip()}, {s.get('date', '').strip()}"
-        out.append(f"[{esc(label)}]({url(s['url'])})" if s.get("url") else esc(label))
+        # Who issued it and when, then a short link; never the document's whole title as link text.
+        issuer = esc(s.get("issuer", "").strip()) or esc(sid)
+        d = (s.get("date") or "").strip()[:10]
+        label = T["source_dated"].format(issuer=issuer, date=date_label(d)) if _is_date(d) else issuer
+        out.append(label + (T["source_link"].format(url=url(s["url"])) if s.get("url") else ""))
     return "; ".join(out)
+
+
+def _is_date(s: str) -> bool:
+    try:
+        dt.date.fromisoformat(s)
+        return True
+    except ValueError:
+        return False
 
 
 def flag_text(flag: str) -> str:
@@ -130,10 +141,16 @@ def pick(cs: list[dict], today: dt.date) -> dict:
     return (live or cs)[0]
 
 
+def lead_change(changes: list[dict], today: dt.date) -> dict:
+    """The change the lead names; it is shown under Top item and not again in the sections."""
+    top = changes[0]["kind"]
+    return pick([c for c in changes if c["kind"] == top], today)
+
+
 def lead(changes: list[dict], today: dt.date) -> str:
     top = changes[0]["kind"]
     same = [c for c in changes if c["kind"] == top]
-    c, k = pick(same, today), len(same)
+    c, k = lead_change(changes, today), len(same)
     w = who(c["row"])
     words = {"who": w, "Who": w[0].upper() + w[1:], "k": k}
     if top == "flag_named":
@@ -161,14 +178,17 @@ def body(changes: list[dict], sources: dict, base: dict, head: dict, today: dt.d
     out = []
     if simulated:
         out += [SIMULATED_NOTE, ""]
-    out += [lead(changes, today), ""]
+    top = lead_change(changes, today)
+    out += [T["top_item"], "", lead(changes, today), "", bullet(top, sources), ""]
+    if top["kind"] in ("flag_named", "flag_other"):
+        out += [f"_{FLAG_NOTE}_", ""]
     compare_url = f"{REPO}/compare/{base['rev'][:12]}...{head['rev'][:12]}"
     for title, kinds in SECTIONS:
-        cs = [c for c in changes if c["kind"] in kinds]
+        cs = [c for c in changes if c["kind"] in kinds and c is not top]   # the top item is not repeated
         if not cs:
             continue
         out += [f"**{title}**", ""]
-        if kinds[0] == "flag_named":
+        if kinds[0] == "flag_named" and top["kind"] not in kinds:   # said once, under the top item if it is a flag
             out += [f"_{FLAG_NOTE}_", ""]
         out += [bullet(c, sources) for c in cs[:MAX_BULLETS]]
         if len(cs) > MAX_BULLETS:

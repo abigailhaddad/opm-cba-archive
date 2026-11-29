@@ -134,8 +134,8 @@ def test_overflow_is_counted_and_linked():
     found = changes.compare(old, {})
     b = render.body(found, {}, {"rev": "1" * 40, "time": "2026-11-16"}, {"rev": "2" * 40, "time": "2026-11-23"},
                     dt.date(2026, 11, 25))
-    assert b.count("\n- **") == render.MAX_BULLETS
-    assert f"- And {30 - render.MAX_BULLETS} more" in b
+    assert b.count("\n- **") == 1 + render.MAX_BULLETS      # the top item, then a full section
+    assert f"- And {30 - 1 - render.MAX_BULLETS} more" in b
 
 
 def test_simulate_on_real_table_makes_one_of_each():
@@ -214,3 +214,110 @@ def test_flags_are_shown_by_their_words_never_their_codes():
     assert "not_flagged" not in lead and "inferred" not in lead.split("Now:")[0]
     assert lead.endswith("Was: Covered by the orders, but no termination source found. Now: "
                          + changes.FLAG_LABELS["inferred"] + ".")
+
+
+def test_top_item_heading_and_lead_not_repeated():
+    """2026-11-29: the lead agreement was also the first bullet of the list below."""
+    old = {"a": row("a"), "b": row("b", agencyName="Department of the Interior"), "c": row("c")}
+    new = {"c": row("c", expirationDate="2033-01-01")}
+    found = changes.compare(old, new)
+    b = render.body(found, {}, {"rev": "1" * 40, "time": "2026-11-16"}, {"rev": "2" * 40, "time": "2026-11-23"},
+                    dt.date(2026, 11, 25))
+    assert b.startswith("## Top item\n\n")
+    top = render.lead_change(found, dt.date(2026, 11, 25))
+    assert b.count(top["row"]["fileUrl"].split("/")[-1].replace(" ", "%20")) == 1   # its bullet appears once
+    assert b.count("\n- **") == 3                                                # top + 1 removed + 1 changed
+    assert b.index("## Top item") < b.index("**Removed from OPM's database**")
+    # A lone change: the section it would be in is left out, not shown empty.
+    one = render.body(changes.compare({"a": row("a")}, {}), {}, {"rev": "1" * 40, "time": "2026-11-16"},
+                      {"rev": "2" * 40, "time": "2026-11-23"}, dt.date(2026, 11, 25))
+    assert "**Removed from OPM's database**" not in one and one.count("\n- **") == 1
+
+
+def test_source_link_text_is_short_never_the_title():
+    """2026-11-29: a source's whole title (issuer, title, date) was the link text."""
+    found = changes.compare({"c": row("c")}, {"c": row("c", termination_flag="confirmed", termination_sources="S01;S02;S09")})
+    src = {"S01": {"issuer": "Secretary of Veterans Affairs", "title_or_description": "Notice of Termination of a Very Long Title",
+                   "date": "2026-03-26", "url": "https://example.gov/a.pdf"},
+           "S02": {"issuer": "DFAS", "title_or_description": "Notice", "url": "https://example.gov/b.pdf",
+                   "date": "2026-04-17 (memo is misdated 'April 17, 2024')"}}
+    b = render.body(found, src, {"rev": "1" * 40, "time": "2026-11-16"}, {"rev": "2" * 40, "time": "2026-11-23"},
+                    dt.date(2026, 11, 25))
+    assert "Very Long Title" not in b and "misdated" not in b and '"' not in b
+    assert "Sources: Secretary of Veterans Affairs, Mar 26, 2026 ([source](https://example.gov/a.pdf)); " \
+           "DFAS, Apr 17, 2026 ([source](https://example.gov/b.pdf)); S09." in b
+    for text in re.findall(r"\[([^\]]+)\]\(", b):
+        assert len(text.split()) <= 4, text
+
+
+def _repo_with_history(tmp_path):
+    """Table commits: Nov 9 (a, b), Nov 16 22:00 (b's date), Nov 18 16:30 (c added), Nov 23 22:00 (d added)."""
+    repo = tmp_path / "r"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    steps = [("2026-11-09T12:00:00+00:00", [row("a"), row("b")]),
+             ("2026-11-16T22:00:00+00:00", [row("a"), row("b", expirationDate="2031-05-05")]),
+             ("2026-11-18T16:30:00+00:00", [row("a"), row("b", expirationDate="2031-05-05"), row("c")]),
+             ("2026-11-23T22:00:00+00:00", [row("a"), row("b", expirationDate="2031-05-05"), row("c"), row("d")])]
+    revs = []
+    for i, (when, rows) in enumerate(steps):
+        _write(repo, rows)
+        _git(repo, "add", "-A"); _git(repo, "commit", "-qm", str(i), date=when)
+        revs.append(subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True,
+                                   check=True).stdout.strip())
+    return repo, revs
+
+
+def test_next_email_starts_from_the_table_the_last_one_compared(tmp_path):
+    """2026-11-29: the comparison started from a time (the last post's sent_at, or 7 days ago when no post), not
+    from the table the last email compared. Here the last email (week of Nov 16) compared the Nov 16 table; c was
+    added at 16:30 on Nov 18, after that run picked its table but before its post's sent_at (17:00). Starting from
+    sent_at, c is in neither email; starting from the recorded table it is in the next one."""
+    repo, revs = _repo_with_history(tmp_path)
+    p = posts.write_post(repo, run.TOPIC, methods.SLUG, "2026-11-16", "x", "y", sent_at="2026-11-18T17:00:00Z")
+    out = tmp_path / "out"
+    # The old rule (sent_at): c is lost.
+    assert run.main(["--week", "2026-11-23", "--root", str(repo), "--out", str(out)]) == 0
+    s = json.loads((out / "2026-11-23_cba.json").read_text())
+    assert s["base_from"] == "sent_at" and [c["id"] for c in s["changes"]] == ["d"]
+    # With the table it compared recorded: c and d.
+    run.record_compared_head(p, revs[1])
+    assert not checks.post_problems(repo, {methods.SLUG: run.TOPIC})   # the extra key is allowed
+    assert posts.read_post(p)[0]["compared_head"] == revs[1]
+    assert run.main(["--week", "2026-11-23", "--root", str(repo), "--out", str(out)]) == 0
+    s = json.loads((out / "2026-11-23_cba.json").read_text())
+    assert s["base_from"] == "compared_head" and s["base"]["rev"] == revs[1]
+    assert [c["id"] for c in s["changes"]] == ["c", "d"]
+
+
+def test_seven_days_only_without_a_record(tmp_path):
+    """No post: 7 days before the cutoff (Wed Nov 25 16:00 -> Nov 18 16:00), which here re-reports nothing but
+    shows the fallback. A recorded commit not in this history (e.g. after a rewrite) also falls back."""
+    repo, revs = _repo_with_history(tmp_path)
+    out = tmp_path / "out"
+    assert run.main(["--week", "2026-11-23", "--root", str(repo), "--out", str(out)]) == 0
+    s = json.loads((out / "2026-11-23_cba.json").read_text())
+    assert s["base_from"] == "7_days" and s["base"]["rev"] == revs[1]
+    p = posts.write_post(repo, run.TOPIC, methods.SLUG, "2026-11-16", "x", "y", sent_at="2026-11-30T17:00:00Z")
+    run.record_compared_head(p, "f" * 40)
+    assert run.main(["--week", "2026-11-23", "--root", str(repo), "--out", str(out)]) == 0
+    assert json.loads((out / "2026-11-23_cba.json").read_text())["base_from"] == "7_days"
+
+
+def test_send_records_the_compared_table_in_the_post(tmp_path, monkeypatch):
+    import topic_mail
+    repo = tmp_path / "r"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    now = dt.datetime.now(dt.timezone.utc)
+    revs = []
+    for days, rows in ((10, [row("a")]), (1, [row("a"), row("b")])):   # relative to now: a change in the window
+        _write(repo, rows)
+        _git(repo, "add", "-A"); _git(repo, "commit", "-qm", str(days), date=(now - dt.timedelta(days=days)).isoformat())
+        revs.append(subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True,
+                                   check=True).stdout.strip())
+    monkeypatch.setattr(topic_mail, "send", lambda *a, **k: {"action": "sent", "status": "sent", "id": "x"})
+    monday = run.monday(now.date())
+    assert run.main(["--mode", "send", "--root", str(repo), "--out", str(tmp_path / "out")]) == 0
+    meta, _ = posts.read_post(posts.post_path(repo, methods.SLUG, monday.isoformat()))
+    assert meta["compared_head"] == revs[-1]

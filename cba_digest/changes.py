@@ -50,6 +50,12 @@ def rev_before(when_iso: str, root: str = ".", ref: str = "HEAD") -> str | None:
     return out or None
 
 
+def is_ancestor(rev: str, of: str, root: str = ".") -> bool:
+    """True when `rev` is a commit in this repository and an ancestor of (or the same as) `of`."""
+    return subprocess.run(["git", "-C", root, "merge-base", "--is-ancestor", rev, of],
+                          capture_output=True).returncode == 0
+
+
 def commit_time(rev: str, root: str = ".") -> str:
     return git("show", "-s", "--format=%cI", rev, root=root).strip()
 
