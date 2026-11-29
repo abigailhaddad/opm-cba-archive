@@ -5,4 +5,4 @@
 pytest
 huggingface_hub
 pyyaml   # tests/ import cba_digest, which reads config/cba.yaml
-topic-mail @ git+https://github.com/abigailhaddad/topic-mail@3d09370028740339283578e4c96206193b0f730a   # tests/ import cba_digest and topic_mail.checks
+topic-mail @ git+https://github.com/abigailhaddad/topic-mail@7c65d3f1c9b25b140b2490a945640b1497d803ae   # tests/ import cba_digest and topic_mail.checks
