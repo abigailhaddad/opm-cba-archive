@@ -12,7 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from cba_digest import changes, methods, posts, render, run  # noqa: E402
+from topic_mail import checks, posts  # noqa: E402
+
+from cba_digest import changes, methods, render, run  # noqa: E402
 
 FIELDS = ["id", "agencyName", "subAgencyOrComponent", "activityOfficeRegion", "laborUnionName", "local", "busCodes",
           "expirationDate", "fileName", "fileUrl", "sha256", "termination_flag", "termination_basis",
@@ -56,9 +58,7 @@ def test_methods_page_hard_codes_nothing_that_drifts():
     lit = {x for x in lit if len(x) >= 10 and re.search(r"[\s\\(\[|?*+]", x)}
     md = methods.text()
     prose = re.sub(r"\]\([^)]*\)", "]", md)
-    assert "claude-" not in md.lower()
-    assert not re.search(r"\$\s?\d", prose)
-    assert not re.search(r"\d", prose), "a number belongs in the linked file, not the page"
+    assert not checks.methods_problems(md)   # no model id, dollar amount or number
     hits = [x for x in lit if x.lower() in prose.lower()]
     assert not hits, hits
     first, rest = md.split("\n\n", 1)
@@ -122,10 +122,9 @@ def test_flag_section_says_flags_are_not_opms():
     assert "(https://example.gov/a%20b%281%29.pdf)" in b
     assert "`confirmed` (Confirmed by an agency document or court record naming the agency and union)" in b
     assert not b.startswith("---")
-    assert b.rstrip().endswith(methods.footer())
+    assert not checks.footer_problems(b, f"https://data-stories.abigailhaddad.com/{methods.SLUG}/#how", methods.REPO,
+                                      claude=False)   # the footer, alone, last
     last = b.rstrip().splitlines()
-    assert last[-1] == ("[How this is made](https://data-stories.abigailhaddad.com/cba/#how)"
-                        " · [Code](https://github.com/abigailhaddad/opm-cba-archive)")   # the footer, alone
     assert last[-2] == "" and last[-3].startswith("Compared: this archive's table as of")
 
 
@@ -178,7 +177,8 @@ def test_run_compares_git_history_window(tmp_path):
     s = json.loads((out / "2026-11-16_cba.json").read_text())
     assert [c["kind"] for c in s["changes"]] == ["expiration"]
     # Week of Nov 23 with a post sent Nov 18 17:00: start there -> only commit 3's addition.
-    posts.write_post(repo, "2026-11-16", "x", "y", sent_at="2026-11-18T17:00:00Z")
+    posts.write_post(repo, run.TOPIC, methods.SLUG, "2026-11-16", "x", "y", sent_at="2026-11-18T17:00:00Z")
+    assert not checks.post_problems(repo, {methods.SLUG: run.TOPIC})
     assert run.main(["--week", "2026-11-23", "--root", str(repo), "--out", str(out)]) == 0
     s = json.loads((out / "2026-11-23_cba.json").read_text())
     assert [c["kind"] for c in s["changes"]] == ["added"]

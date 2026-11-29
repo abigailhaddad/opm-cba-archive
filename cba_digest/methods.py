@@ -7,7 +7,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-SITE = "https://data-stories.abigailhaddad.com"
+import topic_mail
+
 SLUG = "cba"
 
 REPO = "https://github.com/abigailhaddad/opm-cba-archive"
@@ -32,8 +33,8 @@ before the flag catches up.
 
 
 def footer() -> str:
-    from .changes import TEXT
-    return TEXT["footer"].format(site=SITE, slug=SLUG, repo=REPO)
+    """The email's last line (topic-mail's footer): no "Written with Claude", the email is written entirely by code."""
+    return topic_mail.footer(topic_mail.how_url(SLUG), REPO, claude=False)
 
 
 def text() -> str:

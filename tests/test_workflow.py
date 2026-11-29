@@ -1,39 +1,45 @@
-"""The email workflow opens an issue when a real run fails or is cancelled (the notify job, copied from ota-watch).
-Dry-run and example dispatches are tests and open no issue."""
+"""The email step is topic-mail's send-mode action (--simulate added by the caller, for an example only), and the
+notify job is topic-mail's notify workflow: it opens an issue when a real run fails or is cancelled; dry-run and
+example dispatches are tests and open none. topic-mail is pinned to one commit everywhere."""
+import re
 from pathlib import Path
-from types import SimpleNamespace as NS
 
 import yaml
 
-WF = yaml.safe_load((Path(__file__).resolve().parents[1] / ".github" / "workflows" / "cba_digest.yml").read_text())
+ROOT = Path(__file__).resolve().parents[1]
+TEXT = (ROOT / ".github" / "workflows" / "cba_digest.yml").read_text()
+WF = yaml.safe_load(TEXT)
 NOTIFY = WF["jobs"]["notify"]
+STEP = next(s for s in WF["jobs"]["digest"]["steps"] if s.get("name") == "Build the email")
+PIN = "3d09370"
 
 
-def fires(event, result, example=False, mode=""):
-    """Evaluate the notify job's if: expression, translated to Python, for one run."""
-    expr = NOTIFY["if"].strip().removeprefix("${{").removesuffix("}}")
-    expr = expr.replace("&&", " and ").replace("||", " or ").replace("!inputs", " not inputs").replace("always()", "True")
-    names = {"needs": NS(digest=NS(result=result)), "github": NS(event_name=event), "inputs": NS(example=example, mode=mode)}
-    return eval(expr, {}, names)
+def test_topic_mail_is_pinned_to_one_commit_everywhere():
+    for f in ("requirements-digest.txt", "requirements.txt"):   # requirements.txt: weekly.yml runs tests/ too
+        reqs = [ln.split("#")[0].strip() for ln in (ROOT / f).read_text().splitlines() if ln.startswith("topic-mail")]
+        assert reqs == [f"topic-mail @ git+https://github.com/abigailhaddad/topic-mail@{PIN}"], f
+    uses = re.findall(r"uses:\s*abigailhaddad/topic-mail/(\S+)", TEXT)
+    assert len(uses) == 2 and all(u.endswith("@" + PIN) for u in uses), uses
 
 
-def test_notify_runs_after_the_main_job_with_only_issue_permission():
-    assert NOTIFY["needs"] == "digest"
+def test_email_step_uses_send_mode():
+    assert STEP["uses"].startswith("abigailhaddad/topic-mail/.github/actions/send-mode@")
+    w = STEP["with"]
+    assert "default-mode" not in w and "scheduled-args" not in w   # the action's defaults
+    assert w["example"] == "${{ inputs.example }}" and w["mode"] == "${{ inputs.mode }}"
+    assert w["send-enabled"] == "${{ vars.SEND_ENABLED }}"
+    assert "${{" not in w["run"]   # inputs reach the command through env, not pasted into the script
+    assert STEP["env"]["SIMULATE"] == "${{ inputs.example == true && inputs.simulate == true }}"
+    assert STEP["env"]["WEEK"] == "${{ inputs.week }}" and '"$@"' in w["run"]
+
+
+def test_notify_job_calls_topic_mail_with_only_issue_permission():
+    assert NOTIFY["uses"].startswith("abigailhaddad/topic-mail/.github/workflows/notify.yml@")
+    assert NOTIFY["needs"] == "digest" and NOTIFY["if"] == "always()"
     assert NOTIFY["permissions"] == {"issues": "write"}
     assert WF["permissions"]["contents"] == "write"          # the workflow's own permissions are unchanged
-    run = NOTIFY["steps"][0]["run"]
-    assert 'title="Federal union contracts email run failed"' in run
-    assert "gh issue comment" in run and "gh issue create" in run   # comments on the open issue, else opens one
-
-
-def test_notify_fires_for_a_failed_or_cancelled_scheduled_run():
-    assert fires("schedule", "failure") and fires("schedule", "cancelled")
-    assert not fires("schedule", "success") and not fires("schedule", "skipped")
-
-
-def test_notify_skips_dry_run_and_example_dispatches_but_not_draft():
-    assert not fires("workflow_dispatch", "failure", mode="dry-run")
-    assert not fires("workflow_dispatch", "failure", example=True, mode="dry-run")
-    assert not fires("workflow_dispatch", "failure", example=True, mode="draft")
-    assert fires("workflow_dispatch", "failure", mode="draft")
-    assert fires("workflow_dispatch", "cancelled", mode="draft")
+    w = NOTIFY["with"]
+    assert w["result"] == "${{ needs.digest.result }}"
+    assert w["title"] == "Federal union contracts email run failed"
+    assert w["example"] == "${{ inputs.example == true }}" and w["mode"] == "${{ inputs.mode || '' }}"
+    assert w["show_event"] is True

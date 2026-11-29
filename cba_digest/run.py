@@ -18,7 +18,12 @@ import json
 import sys
 from pathlib import Path
 
-from . import changes, posts, render
+from topic_mail import posts
+
+from . import changes, render
+from .methods import SLUG
+
+TOPIC = changes.TEXT["tag"]   # the Buttondown tag: config/cba.yaml
 
 
 def log(x) -> None:
@@ -75,9 +80,9 @@ def main(argv=None) -> int:
         ap.error(f"refusing to send {week}: only the current week ({this_week}) is ever sent")
     cutoff = min(now, dt.datetime.combine(week + dt.timedelta(days=2), dt.time(16, 0), dt.timezone.utc)) \
         if a.week else now
-    last = posts.last_sent_at(a.root)
+    last = posts.last_sent_at(a.root, SLUG)
     start = last if last and last < cutoff else cutoff - dt.timedelta(days=7)
-    if posts.post_path(a.root, week.isoformat()).exists() and not a.example:
+    if posts.post_path(a.root, SLUG, week.isoformat()).exists() and not a.example:
         log({"nothing_to_do": f"{week} already posted"})
         return 0
 
@@ -119,10 +124,10 @@ def main(argv=None) -> int:
     from topic_mail import send
     subject = ("[Example] " if a.example else "") + subj
     edition = week.isoformat() + ("-example" if a.example else "")
-    r = send(posts.TOPIC, subject[:250], text, edition=edition, mode=a.mode, preview_to=a.preview_to or None)
-    log({"topic": posts.TOPIC, "edition": edition, **{x: r.get(x) for x in ("action", "id", "status")}})
+    r = send(TOPIC, subject[:250], text, edition=edition, mode=a.mode, preview_to=a.preview_to or None)
+    log({"topic": TOPIC, "edition": edition, **{x: r.get(x) for x in ("action", "id", "status")}})
     if a.mode == "send" and posts.was_sent(r):
-        log({"post": str(posts.write_post(a.root, week.isoformat(), subj, text))})
+        log({"post": str(posts.write_post(a.root, TOPIC, SLUG, week.isoformat(), subj, text))})
     return 0
 
 

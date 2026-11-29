@@ -1,5 +1,6 @@
 # Every word of the Federal Data Stories email built by cba_digest/ (written by code, no AI). {placeholders} are
 # filled by cba_digest/render.py; which changes are shown, and in what order, is decided in cba_digest/changes.py.
+# The footer line is topic-mail's (its text.yaml), not here.
 #   tag          the Buttondown tag, exactly (topic-mail sends to it; posts/cba/*.md front matter carries it)
 #   *_phrases, leads   per kind of change: [one change, several changes]; subjects carry no counts
 #   flag_labels  this archive's termination flags and their meanings, worded as in scripts/summary.py (a test
@@ -83,7 +84,6 @@ text:
   more: "- And {n} more: [the full comparison]({url})."
   simulated_from: "Simulated from this archive's table as of {date}."
   compared: "Compared: this archive's table as of {base} and as of {head} ([the changes on GitHub]({url}))."
-  footer: "[How this is made]({site}/{slug}/#how) · [Code]({repo})"
   flag_labels:
     confirmed: Confirmed by an agency document or court record naming the agency and union
     confirmed_secondary: Confirmed by press reports only
