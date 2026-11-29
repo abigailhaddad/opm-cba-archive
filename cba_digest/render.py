@@ -187,7 +187,7 @@ def body(changes: list[dict], sources: dict, base: dict, head: dict, today: dt.d
         cs = [c for c in changes if c["kind"] in kinds and c is not top]   # the top item is not repeated
         if not cs:
             continue
-        out += [f"**{title}**", ""]
+        out += [f"## {title}", ""]
         if kinds[0] == "flag_named" and top["kind"] not in kinds:   # said once, under the top item if it is a flag
             out += [f"_{FLAG_NOTE}_", ""]
         out += [bullet(c, sources) for c in cs[:MAX_BULLETS]]

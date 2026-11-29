@@ -227,11 +227,11 @@ def test_top_item_heading_and_lead_not_repeated():
     top = render.lead_change(found, dt.date(2026, 11, 25))
     assert b.count(top["row"]["fileUrl"].split("/")[-1].replace(" ", "%20")) == 1   # its bullet appears once
     assert b.count("\n- **") == 3                                                # top + 1 removed + 1 changed
-    assert b.index("## Top item") < b.index("**Removed from OPM's database**")
+    assert b.index("## Top item") < b.index("## Removed from OPM's database")
     # A lone change: the section it would be in is left out, not shown empty.
     one = render.body(changes.compare({"a": row("a")}, {}), {}, {"rev": "1" * 40, "time": "2026-11-16"},
                       {"rev": "2" * 40, "time": "2026-11-23"}, dt.date(2026, 11, 25))
-    assert "**Removed from OPM's database**" not in one and one.count("\n- **") == 1
+    assert "## Removed from OPM's database" not in one and one.count("\n- **") == 1
 
 
 def test_source_link_text_is_short_never_the_title():
