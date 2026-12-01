@@ -155,7 +155,7 @@ def main(argv=None) -> int:
         return 0
 
     sources = changes.sources_at(head_rev, root)
-    subj = render.subject(found, week)
+    subj = render.subject(found)
     text = render.body(found, sources, base, head, now.date(), simulated=a.simulate)
     (a.out / f"{week}_cba.md").write_text(subj + "\n\n" + text)
     log({"subject": subj, "file": str(a.out / f"{week}_cba.md")})

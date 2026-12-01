@@ -166,10 +166,10 @@ def lead(changes: list[dict], today: dt.date) -> str:
 SUBJECT_PHRASE = {kind: tuple(p) for kind, p in T["subject_phrases"].items()}   # lead kind -> (one, several)
 
 
-def subject(changes: list[dict], week: dt.date) -> str:
+def subject(changes: list[dict]) -> str:
     top = changes[0]["kind"]
     k = sum(1 for c in changes if c["kind"] == top)
-    return T["subject"].format(tag=T["tag"], phrase=SUBJECT_PHRASE[top][k > 1], week=f"{week:%b} {week.day}")
+    return T["subject"].format(tag=T["tag"], phrase=SUBJECT_PHRASE[top][k > 1])
 
 
 def body(changes: list[dict], sources: dict, base: dict, head: dict, today: dt.date,

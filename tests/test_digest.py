@@ -103,9 +103,9 @@ def test_subject_has_no_counts_and_lead_wording():
     old = {"a": row("a"), "b": row("b")}
     new = {}
     found = changes.compare(old, new)
-    s = render.subject(found, dt.date(2026, 11, 23))
-    assert s == "Federal union contracts: agreements left OPM's database (week of Nov 23)"
-    assert not re.search(r"\d", re.sub(r"\(week of [A-Z][a-z]{2} \d{1,2}\)$", "", s))   # no counts
+    s = render.subject(found)
+    assert s == "Federal union contracts: agreements left OPM's database"
+    assert not re.search(r"\d", s)   # no counts, and no date (2026-11-30)
     lead = render.lead(found, dt.date(2026, 11, 23))
     assert lead.startswith("OPM's collective bargaining agreement database no longer lists 2 agreements")
 
@@ -321,3 +321,16 @@ def test_send_records_the_compared_table_in_the_post(tmp_path, monkeypatch):
     assert run.main(["--mode", "send", "--root", str(repo), "--out", str(tmp_path / "out")]) == 0
     meta, _ = posts.read_post(posts.post_path(repo, methods.SLUG, monday.isoformat()))
     assert meta["compared_head"] == revs[-1]
+
+
+MONTHS = r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b"
+
+
+def test_no_subject_has_a_date_or_count_and_all_fit():
+    # 2026-11-30: no dates in any subject; every kind, one change and several, under 70 characters (federal-ja's cap)
+    from cba_digest.changes import RANK
+    for kind in RANK:
+        for k in (1, 2):
+            s = render.subject([{"kind": kind}] * k)
+            assert s.startswith(changes.TEXT["tag"] + ": ") and len(s) <= 70, s
+            assert not re.search(r"\d|week of|" + MONTHS, s), s
