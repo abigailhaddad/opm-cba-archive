@@ -1,12 +1,12 @@
 # The "Federal union contracts" topic of the Federal Data Stories newsletter (cba_digest/).
 #
-# Scheduled Wednesdays 16:00 UTC, after the Monday refresh (weekly.yml, which GitHub often starts hours late). It
+# Runs Wednesdays at 9:00 AM Eastern, after the Monday refresh (weekly.yml). It
 # compares data/cba_agreements.csv now with the table the previous email compared (or a week ago) and emails
 # only if something changed. A scheduled run SENDS only when the repository variable SEND_ENABLED is "true";
 # otherwise it saves a Buttondown draft.
 #
-# The newsletter-cron Worker (abigailhaddad/topic-mail cron-trigger/) starts the Wednesday run on time with a dispatch,
-# scheduled: true, which acts exactly as the scheduled run.
+# The newsletter-cron Worker (abigailhaddad/topic-mail cron-trigger/) starts that run with a dispatch, scheduled: true,
+# which acts as the scheduled run. There is no GitHub schedule.
 #
 # Other manual runs never send: dry-run writes out/ (uploaded as a run artifact); draft saves a draft; example saves a
 # draft labelled [Example] (edition <week>-example) and emails a test copy to the PREVIEW_TO secret only. "simulate"
@@ -17,8 +17,6 @@
 name: Federal union contracts email
 
 on:
-  schedule:
-    - cron: "0 16 * * 3"
   workflow_dispatch:
     inputs:
       week:

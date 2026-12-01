@@ -50,12 +50,14 @@ def test_a_scheduled_dispatch_acts_as_the_scheduled_run():
     # scheduled: true, because GitHub's schedule fired hours late or not at all. The email gets the scheduled run's
     # arguments and notify treats it as a real run; the refresh publishes instead of defaulting to a dry run.
     want = {"description": "Act as the scheduled run (used by the newsletter-cron Worker)", "type": "boolean", "default": False}
+    assert list(WF[True]) == ["workflow_dispatch"]   # no GitHub schedule: only the Worker's dispatch starts the run
     assert WF[True]["workflow_dispatch"]["inputs"]["scheduled"] == want
     assert STEP["with"]["scheduled"] == "${{ inputs.scheduled }}"
     assert NOTIFY["with"]["scheduled"] == "${{ inputs.scheduled == true }}"
     assert "event_name" not in TEXT
     refresh_text = (ROOT / ".github" / "workflows" / "weekly.yml").read_text()
     refresh = yaml.safe_load(refresh_text)
+    assert list(refresh[True]) == ["workflow_dispatch"]   # likewise for the refresh
     assert refresh[True]["workflow_dispatch"]["inputs"]["scheduled"] == want
     assert refresh[True]["workflow_dispatch"]["inputs"]["dry_run"]["default"] is True   # a plain manual run stays dry
     assert refresh["jobs"]["refresh"]["env"]["DRY_RUN"] == \
