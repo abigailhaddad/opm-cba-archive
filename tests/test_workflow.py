@@ -11,7 +11,7 @@ TEXT = (ROOT / ".github" / "workflows" / "cba_digest.yml").read_text()
 WF = yaml.safe_load(TEXT)
 NOTIFY = WF["jobs"]["notify"]
 STEP = next(s for s in WF["jobs"]["digest"]["steps"] if s.get("name") == "Build the email")
-PIN = "7c65d3f1c9b25b140b2490a945640b1497d803ae"
+PIN = "403906cd2f21644cdf8ec2ed8371ce395027fd9c"
 
 
 def test_topic_mail_is_pinned_to_one_commit_everywhere():
@@ -43,3 +43,21 @@ def test_notify_job_calls_topic_mail_with_only_issue_permission():
     assert w["title"] == "Federal union contracts email run failed"
     assert w["example"] == "${{ inputs.example == true }}" and w["mode"] == "${{ inputs.mode || '' }}"
     assert w["show_event"] is True
+
+
+def test_a_scheduled_dispatch_acts_as_the_scheduled_run():
+    # The newsletter-cron Worker (abigailhaddad/topic-mail cron-trigger/) starts both scheduled runs with a dispatch,
+    # scheduled: true, because GitHub's schedule fired hours late or not at all. The email gets the scheduled run's
+    # arguments and notify treats it as a real run; the refresh publishes instead of defaulting to a dry run.
+    want = {"description": "Act as the scheduled run (used by the newsletter-cron Worker)", "type": "boolean", "default": False}
+    assert WF[True]["workflow_dispatch"]["inputs"]["scheduled"] == want
+    assert STEP["with"]["scheduled"] == "${{ inputs.scheduled }}"
+    assert NOTIFY["with"]["scheduled"] == "${{ inputs.scheduled == true }}"
+    assert "event_name" not in TEXT
+    refresh_text = (ROOT / ".github" / "workflows" / "weekly.yml").read_text()
+    refresh = yaml.safe_load(refresh_text)
+    assert refresh[True]["workflow_dispatch"]["inputs"]["scheduled"] == want
+    assert refresh[True]["workflow_dispatch"]["inputs"]["dry_run"]["default"] is True   # a plain manual run stays dry
+    assert refresh["jobs"]["refresh"]["env"]["DRY_RUN"] == \
+        "${{ inputs.dry_run == true && inputs.scheduled != true && 'true' || 'false' }}"
+    assert "event_name" not in refresh_text

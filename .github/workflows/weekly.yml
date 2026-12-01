@@ -6,7 +6,8 @@ name: weekly refresh
 #
 # To test by hand: Actions > weekly refresh > Run workflow. The defaults are a dry run (nothing is
 # committed here or on Hugging Face). Put a few record ids in "force_ids" to make it download them
-# again, and set dry_run to false to publish for real.
+# again, and set dry_run to false to publish for real. The newsletter-cron Worker (abigailhaddad/topic-mail
+# cron-trigger/) starts the Monday run on time with a dispatch, scheduled: true, which publishes like the scheduled run.
 
 on:
   schedule:
@@ -23,6 +24,10 @@ on:
       force_ids:
         description: "Comma-separated record ids to download again (testing)"
         default: ""
+      scheduled:
+        description: "Act as the scheduled run (used by the newsletter-cron Worker)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -37,7 +42,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
-      DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
+      # a scheduled run, or the newsletter-cron Worker's scheduled: true dispatch, publishes; a manual run defaults to a dry run
+      DRY_RUN: ${{ inputs.dry_run == true && inputs.scheduled != true && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
