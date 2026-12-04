@@ -11,7 +11,7 @@ TEXT = (ROOT / ".github" / "workflows" / "cba_digest.yml").read_text()
 WF = yaml.safe_load(TEXT)
 NOTIFY = WF["jobs"]["notify"]
 STEP = next(s for s in WF["jobs"]["digest"]["steps"] if s.get("name") == "Build the email")
-PIN = "403906cd2f21644cdf8ec2ed8371ce395027fd9c"
+PIN = "368f74fb37ae2ca07fbb350b0a20e444f02659fb"
 
 
 def test_topic_mail_is_pinned_to_one_commit_everywhere():
